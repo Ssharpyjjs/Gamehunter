@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMEHUNT — поиск игр</title>
+<style>
+:root{--bg:#090b14;--panel:#121626;--panel2:#191f33;--text:#f4f6ff;--muted:#9aa4bd;--accent:#8b5cf6;--accent2:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#24204b 0,transparent 38%),radial-gradient(ellipse at 90% 15%,#10334a 0,transparent 30%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{max-width:1150px;margin:auto;padding:28px 24px 10px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-size:22px;letter-spacing:1.5px}.logo span{color:var(--accent2)}.badge{border:1px solid #343c58;color:#c5cce0;border-radius:30px;padding:8px 13px;font-size:12px}
+main{max-width:1150px;margin:auto;padding:55px 24px 70px}.hero{text-align:center;margin-bottom:34px}.eyebrow{color:var(--accent2);font-size:12px;letter-spacing:3px;font-weight:800}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.03;margin:15px 0 13px;letter-spacing:-2px}.hero h1 em{font-style:normal;background:linear-gradient(90deg,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:16px;margin:0}
+.search-wrap{max-width:760px;margin:30px auto 18px;display:flex;background:#171c2d;border:1px solid #353d59;border-radius:16px;padding:7px;box-shadow:0 18px 70px #0008}.search-wrap input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:14px 15px;font-size:16px}.search-wrap button{border:0;border-radius:11px;padding:0 23px;background:linear-gradient(110deg,var(--accent),#536dff);color:white;font-weight:800;cursor:pointer}.search-wrap button:hover{filter:brightness(1.13)}
+.filters{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:18px 0 40px}.filter{border:1px solid #343b55;background:#131829;color:#c4cbe0;padding:9px 15px;border-radius:30px;cursor:pointer;font-size:13px}.filter.active,.filter:hover{background:#32265b;border-color:#8b5cf6;color:white}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 18px}.section-head h2{font-size:20px;margin:0}.count{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:17px}.card{background:linear-gradient(145deg,#171d30,#101523);border:1px solid #29314a;border-radius:17px;overflow:hidden;transition:.2s;min-width:0}.card:hover{transform:translateY(-5px);border-color:#6d5cbd;box-shadow:0 15px 35px #0005}.cover{height:125px;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;background:linear-gradient(135deg,var(--c1),var(--c2))}.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#090b1480,transparent 70%)}.platform{position:absolute;z-index:1;right:11px;top:10px;background:#090b14b8;border:1px solid #ffffff35;border-radius:20px;padding:5px 9px;font-size:10px;color:#fff}.info{padding:15px}.info h3{margin:0 0 6px;font-size:17px}.genre{font-size:12px;color:var(--muted);margin-bottom:14px}.actions{display:flex;gap:8px}.actions a,.actions button{flex:1;text-align:center;text-decoration:none;border-radius:9px;padding:9px 8px;font-size:12px;font-weight:700;cursor:pointer}.play{background:#7654e8;color:#fff;border:0}.more{background:#202840;color:#dce4ff;border:1px solid #343e5a}.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:50px 10px;border:1px dashed #39415d;border-radius:16px}
+footer{text-align:center;color:#66718c;font-size:12px;padding:0 20px 30px}
+@media(max-width:560px){header{padding:20px 16px}.badge{display:none}main{padding:42px 16px 55px}.search-wrap button{padding:0 15px}.hero p{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="logo">GAME<span>HUNT</span></div><div class="badge">ТВОЙ ПОИСК ИГР 🎮</div></header>
+<main>
+<section class="hero">
+<div class="eyebrow">НАЙДИ СВОЮ СЛЕДУЮЩУЮ ИГРУ</div>
+<h1>Во что <em>поиграем?</em></h1>
+<p>Ищи игры по названию, жанру или платформе.</p>
+<div class="search-wrap"><input id="search" type="search" placeholder="Например: Roblox, хоррор, Minecraft..." autocomplete="off"><button id="clear">Очистить</button></div>
+<div class="filters" id="filters">
+<button class="filter active" data-filter="Все">Все игры</button><button class="filter" data-filter="Roblox">Roblox</button><button class="filter" data-filter="Выживание">Выживание</button><button class="filter" data-filter="Хоррор">Хоррор</button><button class="filter" data-filter="Песочница">Песочница</button><button class="filter" data-filter="Экшен">Экшен</button>
+</div>
+</section>
+<div class="section-head"><h2>Популярные игры</h2><span class="count" id="count"></span></div>
+<section class="grid" id="games"></section>
+</main>
+<footer>GAMEHUNT · Демоверсия игрового поисковика · Ссылки ведут на страницы игр или поиск по ним</footer>
+<script>
+const games=[
+{name:"Jujutsu Shenanigans",genre:"Файтинг · Аниме",tags:["Roblox","Экшен"],platform:"Roblox",emoji:"🥋",colors:["#7b3d8f","#24183f"],url:"https://www.roblox.com/games/9391468976/Jujutsu-Shenanigans"},
+{name:"Roblox",genre:"Платформа · Разные жанры",tags:["Roblox","Экшен"],platform:"PC / Mobile",emoji:"🟥",colors:["#7b2638","#301b48"],url:"https://www.roblox.com/"},
+{name:"Minecraft",genre:"Песочница · Выживание",tags:["Выживание","Песочница"],platform:"PC / Console / Mobile",emoji:"⛏️",colors:["#367b4b","#193b36"],url:"https://www.minecraft.net/"},
+{name:"Forsaken",genre:"Асимметричный хоррор",tags:["Roblox","Хоррор"],platform:"Roblox",emoji:"👁️",colors:["#522b70","#171329"],url:"https://www.roblox.com/search/experiences?keyword=Forsaken"},
+{name:"Slap Battles",genre:"Аркада · PvP",tags:["Roblox","Экшен"],platform:"Roblox",emoji:"🖐️",colors:["#256c9b","#15264c"],url:"https://www.roblox.com/search/experiences?keyword=Slap%20Battles"},
+{name:"DOORS",genre:"Хоррор · Приключение",tags:["Roblox","Хоррор"],platform:"Roblox",emoji:"🚪",colors:["#6b4b2b","#241a20"],url:"https://www.roblox.com/search/experiences?keyword=DOORS"},
+{name:"Terraria",genre:"Песочница · Приключение",tags:["Выживание","Песочница"],platform:"PC / Console / Mobile",emoji:"🌳",colors:["#327e71","#193e4a"],url:"https://store.steampowered.com/app/105600/Terraria/"},
+{name:"Among Us",genre:"Социальная дедукция",tags:["Экшен"],platform:"PC / Mobile / Console",emoji:"🚀",colors:["#9b344c","#401c42"],url:"https://www.innersloth.com/games/among-us/"},
+{name:"Phasmophobia",genre:"Кооперативный хоррор",tags:["Хоррор"],platform:"PC / Console",emoji:"👻",colors:["#45536d","#171d2e"],url:"https://store.steampowered.com/app/739630/Phasmophobia/"},
+{name:"Stardew Valley",genre:"Ферма · RPG",tags:["Песочница"],platform:"PC / Console / Mobile",emoji:"🌻",colors:["#8a6b3e","#344d37"],url:"https://www.stardewvalley.net/"},
+{name:"The Forest",genre:"Выживание · Хоррор",tags:["Выживание","Хоррор"],platform:"PC / PlayStation",emoji:"🌲",colors:["#476043","#1b2c28"],url:"https://store.steampowered.com/app/242760/The_Forest/"}
+];
+let active="Все";
+const grid=document.getElementById("games"),search=document.getElementById("search");
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const list=games.filter(g=>(active==="Все"||g.tags.includes(active))&&[g.name,g.genre,g.platform,...g.tags].join(" ").toLowerCase().includes(q));
+ document.getElementById("count").textContent=`Найдено: ${list.length}`;
+ grid.innerHTML=list.length?list.map(g=>`<article class="card"><div class="cover" style="--c1:${g.colors[0]};--c2:${g.colors[1]}"><span>${g.emoji}</span><small class="platform">${g.platform}</small></div><div class="info"><h3>${g.name}</h3><div class="genre">${g.genre}</div><div class="actions"><a class="play" href="${g.url}" target="_blank" rel="noopener">Открыть игру ↗</a><button class="more" onclick="search.value='${g.name}';active='Все';document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter==='Все'));render()">Найти</button></div></div></article>`).join(""):`<div class="empty">😕 Ничего не найдено.<br>Попробуй другое название или жанр.</div>`;
+}
+document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{active=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()}));
+search.addEventListener("input",render);
+document.getElementById("clear").addEventListener("click",()=>{search.value="";active="Все";document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.filter==="Все"));render();search.focus()});
+render();
+</script>
+</body>
+</html>
